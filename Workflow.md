@@ -186,7 +186,6 @@ npm run mock:server
 
 В CLI используется отдельная реализация — `ConsoleLogger`, которая пишет в консоль без форматирования. Это сделано, чтобы CLI не засорял `logs/rest.log` REST-приложения.
 
-
 ## Внедрение зависимостей
 В проекте используется **inversify** для DI. Контейнеры описаны в:
 
@@ -196,17 +195,72 @@ npm run mock:server
 
 - `src/shared/modules/offer/offer.container.ts`— зависимости модуля `Offer` (`OfferService`, `OfferModel`).
 
-Идентификаторы — в `src/shared/types/component.ts`. Классы, которые внедряются, помечены декоратором `@injectable()`, зависимости — `@inject(Component.X)`. Получение приложения — через `container.get<RestApplication>(Component.RestApplication)`, а не через `new`.
+- `src/shared/modules/comment/comment.container.ts` — зависимости модуля `Comment` (`CommentService`, `CommentModel`).
+
+- `src/shared/modules/favorite/favorite.container.ts` — зависимости модуля `Favorite`. Собственных сервиса и модели у модуля нет: список избранных предложений хранится в поле `favoriteOffers` сущности `User`, а логику (`addFavorite`, `removeFavorite`, `findFavoriteIds`) предоставляет `UserService`. Сейчас обработчики контроллера возвращают `501 Not Implemented`, пока не реализована авторизация.
+
+Идентификаторы — в `src/shared/types/component.enum.ts`. Классы, которые внедряются, помечены декоратором `@injectable()`, зависимости — `@inject(Component.X)`. Получение приложения — через `container.get<RestApplication>(Component.RestApplication)`, а не через `new`.
 
 Добавление новой зависимости:
 
-1. Добавить идентификатор в Component (src/shared/types/component.ts).
+1. Добавить идентификатор в Component (src/shared/types/component.enum.ts).
 
 2. Пометить класс @injectable().
 
 3. Забиндить в контейнере (container.bind<...>(Component.X).to(X).inSingletonScope()).
 
 4. Внедрить через @inject(Component.X) в конструкторе потребителя.
+
+## Переменные окружения
+
+Настройки сервиса передаются через переменные окружения. Для удобства используется файл `.env` в корне проекта. Он не хранится в системе контроля версий. Шаблон со значениями для примера лежит в `.env.example`.
+
+Формат описания: `PARAM=value` — описание.
+
+- `PORT=4000` — порт, на котором сервис принимает входящие соединения.
+- `SALT=some-random-salt-string` — соль для хеширования паролей пользователей.
+- `DB_HOST=127.0.0.1` — IP-адрес сервера MongoDB.
+- `DB_PORT=27017` — порт для подключения к MongoDB. Если не задан, используется `27017`.
+- `DB_USER=user` — имя пользователя для подключения к базе данных.
+- `DB_PASSWORD=password` — пароль для подключения к базе данных.
+- `DB_NAME=six-cities` — имя базы данных. Если не задано, используется `six-cities`.
+- `UPLOAD_DIRECTORY=upload` — директория для хранения файлов, которые загружают пользователи (например, аватары). Файлы раздаются по адресу `/upload`. Директория добавлена в `.gitignore`, содержимое не попадает в репозиторий.
+- `STATIC_DIRECTORY=public` — директория со статическими файлами проекта, например аватаром по умолчанию (`public/avatar.svg`). Файлы раздаются по адресу `/public` и хранятся в репозитории.
+
+Если обязательная переменная не задана, сервис при старте сообщает об ошибке и завершает работу.
+
+## Запуск проекта
+
+1. Установите зависимости (один раз):
+
+   ```bash
+   npm install
+   ```
+
+2. Создайте файл `.env` на основе шаблона и подставьте свои значения:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Запустите MongoDB. Если вы используете Docker, поднимите базу командой:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   Логин, пароль и имя базы в `.env` должны совпадать с настройками MongoDB.
+
+4. Убедитесь, что в проекте есть директория `public` с файлом `avatar.svg`. Директория `upload` создаётся автоматически при первой загрузке файла.
+
+5. Запустите сервис:
+
+   ```bash
+   npm start          # сборка и запуск
+   npm run start:dev  # режим разработки без сборки
+   ```
+
+6. Проверьте работу, отправив запрос из файлов `*.http` (например, `src/shared/modules/user/user.http`). После запуска сервис доступен по адресу `http://localhost:<PORT>`.
 
 ## Структура проекта
 

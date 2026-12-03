@@ -4,6 +4,7 @@ export const CreateUserValidationMessage = {
   },
   avatarUrl: {
     invalidFormat: 'avatarUrl must be a string',
+    invalidExtension: 'avatarUrl must be a .jpg or .png image',
   },
   name: {
     invalidFormat: 'name must be a string',

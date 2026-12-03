@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
-import { BaseController, HttpMethod, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { BaseController, DocumentExistsMiddleware, HttpMethod, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { City, Component } from '../../types/index.js';
 import { OfferService } from './offer-service.interface.js';
@@ -14,7 +14,6 @@ import { HttpError } from '../../libs/rest/errors/index.js';
 import { StatusCodes } from 'http-status-codes';
 import { DocumentType, isDocument } from '@typegoose/typegoose';
 import { OfferEntity } from './index.js';
-import { CommentService } from '../comment/index.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -22,7 +21,6 @@ export class OfferController extends BaseController {
     @inject(Component.Logger) protected readonly logger: Logger,
     @inject(Component.OfferService) private readonly offerService: OfferService,
     @inject(Component.OfferManagementService) private readonly offerManagementService: OfferManagementService,
-    @inject(Component.CommentService) private readonly commentService: CommentService
   ) {
     super(logger);
 
@@ -40,7 +38,10 @@ export class OfferController extends BaseController {
       path: '/:offerId',
       method: HttpMethod.Get,
       handler: this.show,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
+      ]
     });
     this.addRoute({
       path: '/:offerId',
@@ -49,13 +50,17 @@ export class OfferController extends BaseController {
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(UpdateOfferDto),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
       ]
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Delete,
       handler: this.delete,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
+      ]
     });
   }
 
@@ -124,10 +129,8 @@ export class OfferController extends BaseController {
     );
 
     if (!updatedOffer) {
-      throw new HttpError(
-        StatusCodes.NOT_FOUND, `Offer not found: ${offerId}`,
-        'OfferController'
-      );
+      throw new HttpError(StatusCodes.NOT_FOUND,
+        `Offer with id ${offerId} not found.`, 'OfferController');
     }
 
     const responseData = fillDTO(
@@ -154,8 +157,6 @@ export class OfferController extends BaseController {
       userId
     );
 
-    await this.commentService.deleteByOfferId(offerId);
-
     this.noContent(res);
   }
 
@@ -163,15 +164,10 @@ export class OfferController extends BaseController {
     offerId: string
   ): Promise<DocumentType<OfferEntity>> {
     const offer = await this.offerService.findById(offerId);
-
     if (!offer) {
-      throw new HttpError(
-        StatusCodes.NOT_FOUND,
-        `Offer not found: ${offerId}`,
-        'OfferController'
-      );
+      throw new HttpError(StatusCodes.NOT_FOUND,
+        `Offer with id ${offerId} not found.`, 'OfferController');
     }
-
     return offer;
   }
 

@@ -118,4 +118,14 @@ export class DefaultUserService implements UserService {
 
     return result.modifiedCount;
   }
+
+  public async exists(documentId: string): Promise<boolean> {
+    return (await this.userModel.exists({ _id: documentId })) !== null;
+  }
+
+  public async setAvatar(userId: string, avatarUrl: string) {
+    return this.userModel
+      .findByIdAndUpdate(userId, { avatarUrl }, { new: true })
+      .exec();
+  }
 }

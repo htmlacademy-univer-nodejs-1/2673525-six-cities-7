@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import {
   BaseController,
   HttpMethod,
+  ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { Component } from '../../types/index.js';
@@ -18,8 +19,18 @@ export class FavoriteController extends BaseController {
     super(logger);
     this.logger.info('Register routes for FavoriteController...');
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index, });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.create, });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.delete, });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+    });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.Delete,
+      handler: this.delete,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+    });
   }
 
   public async index(_req: Request, _res: Response): Promise<void> {

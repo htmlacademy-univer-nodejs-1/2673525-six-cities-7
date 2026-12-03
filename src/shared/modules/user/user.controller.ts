@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
-import { BaseController, HttpMethod, ValidateDtoMiddleware } from '../../libs/rest/index.js';
+import { BaseController, DocumentExistsMiddleware, HttpMethod, UploadFileMiddleware, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { Component } from '../../types/index.js';
 import { CreateUserRequest } from './create-user-request.type.js';
@@ -34,6 +34,16 @@ export class UserController extends BaseController {
       middlewares: [new ValidateDtoMiddleware(LoginUserDto)]
     });
     this.addRoute({ path: '/check', method: HttpMethod.Get, handler: this.check });
+    this.addRoute({
+      path: '/:userId/avatar',
+      method: HttpMethod.Post,
+      handler: this.uploadAvatar,
+      middlewares: [
+        new ValidateObjectIdMiddleware('userId'),
+        new UploadFileMiddleware(this.configService.get('UPLOAD_DIRECTORY'), 'avatar', ['image/jpeg', 'image/png'],),
+        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
+      ]
+    });
   }
 
   public async create(
@@ -93,5 +103,33 @@ export class UserController extends BaseController {
       'User check is not implemented yet',
       'UserController'
     );
+  }
+
+  public async uploadAvatar(req: Request, res: Response): Promise<void> {
+    const userId = req.params.userId as string;
+
+    if (!req.file) {
+      throw new HttpError(
+        StatusCodes.BAD_REQUEST,
+        'File "avatar" is required',
+        'UserController'
+      );
+    }
+
+    const avatarUrl = `/upload/${req.file.filename}`;
+    const user = await this.userService.setAvatar(userId, avatarUrl);
+
+    if (!user) {
+      throw new HttpError(
+        StatusCodes.NOT_FOUND,
+        `User with id ${userId} not found.`,
+        'UserController'
+      );
+    }
+
+    this.created(res, fillDTO(UserRdo, {
+      ...user.toObject({ virtuals: true }),
+      id: user._id.toString(),
+    }));
   }
 }
