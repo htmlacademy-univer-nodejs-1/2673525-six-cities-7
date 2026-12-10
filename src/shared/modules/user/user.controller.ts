@@ -142,6 +142,9 @@ export class UserController extends BaseController {
       );
     }
 
-    this.ok(res, fillDTO(LoggedUserRdo, foundedUser));
+    this.ok(res, fillDTO(UserRdo, {
+      ...foundedUser.toObject({ virtuals: true }),
+      id: foundedUser._id.toString(),
+    }));
   }
 }
