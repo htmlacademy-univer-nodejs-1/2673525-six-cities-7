@@ -5,9 +5,21 @@ Content-Type: application/json
 
 ###
 
-## Получить предложение
-GET http://localhost:4000/offers/6aff53686eebdbbc3646ebc3 HTTP/1.1
+## Получить список предложений от авторизованного пользователя
+GET http://localhost:4000/offers HTTP/1.1
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InRvcmFuc0BvdmVybG9vay5uZXQiLCJuYW1lIjoiSmFjayIsInR5cGUiOiJwcm8iLCJpZCI6IjZiMDFjYjgzNDA3NGVjNDVmMmYzMmY2NyIsImlhdCI6MTc5NjkwOTYxMSwiZXhwIjoxNzk3MDgyNDExfQ.KmGhRrqHcxS--nlZX3u_BhmOUapAuKFYpHbHSIdl-SU
+###
+
+## Получить предложение
+GET http://localhost:4000/offers/6b01cdbdeb4f503b836c4a5a HTTP/1.1
+Content-Type: application/json
+###
+
+## Получить предложение от авторизованного пользователя
+GET http://localhost:4000/offers/6b10537d40fe9dfeaa7bd2db HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InRvcmFuc0BvdmVybG9vay5uZXQiLCJuYW1lIjoiSmFjayIsInR5cGUiOiJwcm8iLCJpZCI6IjZiMDFjYjgzNDA3NGVjNDVmMmYzMmY2NyIsImlhdCI6MTc5NjkwOTYxMSwiZXhwIjoxNzk3MDgyNDExfQ.KmGhRrqHcxS--nlZX3u_BhmOUapAuKFYpHbHSIdl-SU
 ###
 
 ## Получить премиум-предложения в Париже
@@ -20,32 +32,38 @@ DELETE http://localhost:4000/offers/6aff53686eebdbbc3646ebc3 HTTP/1.1
 Content-Type: application/json
 ###
 
-## Добавить новое предложение
+## Удалить предложение от авторизованного пользователя
+DELETE http://localhost:4000/offers/6b1aadc06aafb74457ca4f53 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InRvcmFuc0BvdmVybG9vay5uZXQiLCJuYW1lIjoiSmFjayIsInR5cGUiOiJwcm8iLCJpZCI6IjZiMDFjYjgzNDA3NGVjNDVmMmYzMmY2NyIsImlhdCI6MTc5NjkwOTYxMSwiZXhwIjoxNzk3MDgyNDExfQ.KmGhRrqHcxS--nlZX3u_BhmOUapAuKFYpHbHSIdl-SU
+###
+
+## Добавить новое предложение от авторизованного пользователя
 POST http://localhost:4000/offers HTTP/1.1
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImtsaUByb21hbi5ydSIsIm5hbWUiOiJSb21hbiIsInR5cGUiOiJyZWd1bGFyIiwiaWQiOiI2YjExNTgzNTcwNWRhNmIxMDJiZGY5MzkiLCJpYXQiOjE3OTY5MTAxODgsImV4cCI6MTc5NzA4Mjk4OH0.JjvfIVbMjHqYJPAD_8VtUSxaSKhGZISCKqS3-14II6Y
 
 {
-  "title": "Уютный домик на краю океана",
-  "description": "Просторный и спокойный рядом с Атлантическим океаном.",
-  "date": "2026-07-15T12:00:00.000Z",
-  "city": "Paris",
-  "previewUrl": "https://example.com/paris-preview.jpg",
-  "imagesUrl": ["https://example.com/paris-1.jpg", "https://example.com/paris-2.jpg",
-    "https://example.com/paris-3.jpg", "https://example.com/paris-4.jpg", "https://example.com/paris-5.jpg",
-    "https://example.com/paris-6.jpg"],
-  "isPremium": true,
+  "title": "Квартира на реке Дюссельдорфа",
+  "description": "Маленькая квартира для семейной пары в Дюссельдорфе.",
+  "date": "2026-08-15T12:00:00.000Z",
+  "city": "Dusseldorf",
+  "previewUrl": "https://example.com/Dusseldorf-preview.jpg",
+  "imagesUrl": ["https://example.com/Dusseldorf-1.jpg", "https://example.com/Dusseldorf-2.jpg",
+    "https://example.com/Dusseldorf-3.jpg", "https://example.com/Dusseldorf-4.jpg", "https://example.com/Dusseldorf-5.jpg",
+    "https://example.com/Dusseldorf-6.jpg"],
+  "isPremium": false,
   "housingType": "apartment",
   "roomCount": 2,
   "maxAdults": 3,
-  "price": 1850,
+  "price": 1950,
   "goods": ["Breakfast", "Air conditioning"],
-  "author": "6adf07b2a0f0327a24259666",
-  "location": { "latitude": 48.85661, "longitude": 2.351499 }
+  "location": { "latitude": 51.225402, "longitude": 6.776314 }
 }
 
 ###
 
-## Добавить новое предложение от пользователя
+## Добавить новое предложение без пользователя
 POST http://localhost:4000/offers HTTP/1.1
 Content-Type: application/json
 
@@ -70,9 +88,10 @@ Content-Type: application/json
 
 ###
 
-## Изменить предложение
-PUT http://localhost:4000/offers/6aff53686eebdbbc3646ebc3 HTTP/1.1
+## Изменить предложение от авторизованного пользователя
+PUT http://localhost:4000/offers/6b1aadc06aafb74457ca4f53 HTTP/1.1
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImtsaUByb21hbi5ydSIsIm5hbWUiOiJSb21hbiIsInR5cGUiOiJyZWd1bGFyIiwiaWQiOiI2YjExNTgzNTcwNWRhNmIxMDJiZGY5MzkiLCJpYXQiOjE3OTY5MTAxODgsImV4cCI6MTc5NzA4Mjk4OH0.JjvfIVbMjHqYJPAD_8VtUSxaSKhGZISCKqS3-14II6Y
 
 {
   "title": "Обновлённый домик с видом на Альпы",

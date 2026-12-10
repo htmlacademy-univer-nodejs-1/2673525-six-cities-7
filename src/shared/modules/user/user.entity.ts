@@ -17,7 +17,7 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
   @prop({ unique: true, required: true })
   public email!: string;
 
-  @prop({default: DEFAULT_AVATAR_URL})
+  @prop({ default: DEFAULT_AVATAR_URL })
   public avatarUrl?: string;
 
   @prop({ required: true })
@@ -47,6 +47,11 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
 
   public getPassword() {
     return this.password;
+  }
+
+  public verifyPassword(password: string, salt: string) {
+    const hashPassword = createSHA256(password, salt);
+    return hashPassword === this.password;
   }
 }
 

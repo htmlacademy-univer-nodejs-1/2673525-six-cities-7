@@ -1,10 +1,91 @@
-## Список комментариев к объявлению
-POST http://localhost:4000/offers/6b10537d40fe9dfeaa7bd2db/comments HTTP/1.1
+### Получить список комментариев к предложению (успешно)
+# @name getComments
+GET http://localhost:4000/offers/6b1aacce6aafb74457ca4f47/comments HTTP/1.1
+Content-Type: application/json
+
+###
+
+### Получить список комментариев к несуществующему предложению (ожидается 404)
+GET http://localhost:4000/offers/000000000000000000000000/comments HTTP/1.1
+Content-Type: application/json
+
+###
+
+### Получить список комментариев с невалидным ID предложения (ожидается 400)
+GET http://localhost:4000/offers/invalid-id/comments HTTP/1.1
+Content-Type: application/json
+
+###
+
+
+### Войти, чтобы получить токен для следующих запросов
+# @name login
+POST http://localhost:4000/users/login HTTP/1.1
 Content-Type: application/json
 
 {
-  "text": "Отличная квартира, всё понравилось!",
-  "rating": 5,
-  "author": "6b10535c40fe9dfeaa7bd2d9"
+  "email": "torans@overlook.net",
+  "password": "shining"
 }
+
 ###
+
+@token = {{login.response.body.token}}
+
+### Добавить комментарий к предложению (успешно)
+# @name createComment
+POST http://localhost:4000/offers/6b1aacce6aafb74457ca4f47/comments HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "text": "Отличная квартира, всё понравилось!",
+  "rating": 5
+}
+
+###
+
+### Добавить комментарий без токена (ожидается 401)
+POST http://localhost:4000/offers/6b1aacce6aafb74457ca4f47/comments HTTP/1.1
+Content-Type: application/json
+
+{
+  "text": "Этот комментарий не должен создаться",
+  "rating": 3
+}
+
+###
+
+### Добавить комментарий с невалидным текстом (ожидается 400)
+POST http://localhost:4000/offers/6b1aacce6aafb74457ca4f47/comments HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "text": "Кор",
+  "rating": 4
+}
+
+###
+
+### Добавить комментарий с невалидным рейтингом (ожидается 400)
+POST http://localhost:4000/offers/6b1aacce6aafb74457ca4f47/comments HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "text": "Всё было супер, но рейтинг вне диапазона",
+  "rating": 6
+}
+
+###
+
+### Добавить комментарий к несуществующему предложению (ожидается 404)
+POST http://localhost:4000/offers/000000000000000000000000/comments HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "text": "Комментарий к несуществующему предложению",
+  "rating": 2
+}

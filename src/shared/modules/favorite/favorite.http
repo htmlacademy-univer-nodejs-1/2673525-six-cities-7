@@ -1,19 +1,42 @@
 # Избранное
+
+### Войти
+# @name login
+POST http://localhost:4000/users/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "torans@overlook.net",
+  "password": "shining"
+}
+
+###
+
+@token = {{login.response.body.token}}
+
 ## Список избранных предложений пользователя
 
-GET http://localhost:4000/favorites
+GET http://localhost:4000/favorites HTTP/1.1
+Authorization: Bearer {{token}}
 
 ###
 
-## Добавить предложение в список избранных предложений пользователя
+## Добавить предложение в избранное
 
-POST http://localhost:4000/favorites/6b01cdbdeb4f503b836c4a5a
-
-###
-
-## Удалить предложение в список избранных предложений пользователя
-
-DELETE http://localhost:4000/favorites/6b01cdbdeb4f503b836c4a5a
+POST http://localhost:4000/favorites/6b1aad316aafb74457ca4f4b HTTP/1.1
+Authorization: Bearer {{token}}
 
 ###
 
+## Удалить предложение из избранного
+
+DELETE http://localhost:4000/favorites/6aff53686eebdbbc3646ebc3 HTTP/1.1
+Authorization: Bearer {{token}}
+
+###
+
+## Без токена (ожидается 401)
+
+GET http://localhost:4000/favorites HTTP/1.1
+
+###

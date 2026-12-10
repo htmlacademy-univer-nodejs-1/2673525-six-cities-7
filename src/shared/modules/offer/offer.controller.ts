@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
-import { BaseController, DocumentExistsMiddleware, HttpMethod, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { BaseController, DocumentExistsMiddleware, HttpMethod, PrivateRouteMiddleware, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { City, Component } from '../../types/index.js';
 import { OfferService } from './offer-service.interface.js';
@@ -14,6 +14,7 @@ import { HttpError } from '../../libs/rest/errors/index.js';
 import { StatusCodes } from 'http-status-codes';
 import { DocumentType, isDocument } from '@typegoose/typegoose';
 import { OfferEntity } from './index.js';
+import { UserService } from '../user/user-service.interface.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -21,6 +22,7 @@ export class OfferController extends BaseController {
     @inject(Component.Logger) protected readonly logger: Logger,
     @inject(Component.OfferService) private readonly offerService: OfferService,
     @inject(Component.OfferManagementService) private readonly offerManagementService: OfferManagementService,
+    @inject(Component.UserService) private readonly userService: UserService,
   ) {
     super(logger);
 
@@ -31,7 +33,10 @@ export class OfferController extends BaseController {
       path: '/',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [new ValidateDtoMiddleware(CreateOfferDto)]
+      middlewares: [
+        new PrivateRouteMiddleware(),
+        new ValidateDtoMiddleware(CreateOfferDto)
+      ]
     });
     this.addRoute({ path: '/premium/:city', method: HttpMethod.Get, handler: this.premium, });
     this.addRoute({
@@ -48,6 +53,7 @@ export class OfferController extends BaseController {
       method: HttpMethod.Put,
       handler: this.update,
       middlewares: [
+        new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(UpdateOfferDto),
         new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -58,6 +64,7 @@ export class OfferController extends BaseController {
       method: HttpMethod.Delete,
       handler: this.delete,
       middlewares: [
+        new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
       ]
@@ -70,10 +77,11 @@ export class OfferController extends BaseController {
       : undefined;
 
     const offers = await this.offerService.find(limit);
+    const favoriteIds = await this.getFavoriteIds(req);
 
     const responseData = fillDTO(
       OfferPreviewRdo,
-      offers.map((offer) => this.toOfferResponseData(offer))
+      offers.map((offer) => this.toOfferResponseData(offer, favoriteIds))
     );
 
     this.ok(res, responseData);
@@ -83,7 +91,10 @@ export class OfferController extends BaseController {
     req: Request,
     res: Response
   ): Promise<void> {
-    const offer = await this.offerService.create(req.body as CreateOfferDto);
+    const offer = await this.offerService.create({
+      ...(req.body as CreateOfferDto),
+      author: req.tokenPayload.id,
+    });
 
     await offer.populate('author');
 
@@ -98,9 +109,11 @@ export class OfferController extends BaseController {
   public async show(req: Request, res: Response): Promise<void> {
     const offerId = req.params.offerId as string;
     const offer = await this.findOfferOrFail(offerId);
+    const favoriteIds = await this.getFavoriteIds(req);
+
     const responseData = fillDTO(
       OfferRdo,
-      this.toOfferResponseData(offer)
+      this.toOfferResponseData(offer, favoriteIds)
     );
     this.ok(res, responseData);
   }
@@ -108,9 +121,11 @@ export class OfferController extends BaseController {
   public async premium(req: Request, res: Response): Promise<void> {
     const city = req.params.city as City;
     const offers = await this.offerService.findPremiumByCity(city);
+    const favoriteIds = await this.getFavoriteIds(req);
+
     const responseData = fillDTO(
       OfferPreviewRdo,
-      offers.map((offer) => this.toOfferResponseData(offer))
+      offers.map((offer) => this.toOfferResponseData(offer, favoriteIds))
     );
     this.ok(res, responseData);
   }
@@ -119,7 +134,7 @@ export class OfferController extends BaseController {
     req: Request,
     res: Response
   ): Promise<void> {
-    const userId = this.getCurrentUserId(res);
+    const userId = req.tokenPayload.id;
     const offerId = req.params.offerId as string;
     const existingOffer = await this.findOfferOrFail(offerId);
     this.checkOfferOwner(existingOffer, userId);
@@ -133,9 +148,11 @@ export class OfferController extends BaseController {
         `Offer with id ${offerId} not found.`, 'OfferController');
     }
 
+    const favoriteIds = await this.getFavoriteIds(req);
+
     const responseData = fillDTO(
       OfferRdo,
-      this.toOfferResponseData(updatedOffer)
+      this.toOfferResponseData(updatedOffer, favoriteIds)
     );
 
     this.ok(res, responseData);
@@ -145,7 +162,7 @@ export class OfferController extends BaseController {
     req: Request,
     res: Response
   ): Promise<void> {
-    const userId = this.getCurrentUserId(res);
+    const userId = req.tokenPayload.id;
     const offerId = req.params.offerId as string;
 
     const offer = await this.findOfferOrFail(offerId);
@@ -169,30 +186,6 @@ export class OfferController extends BaseController {
         `Offer with id ${offerId} not found.`, 'OfferController');
     }
     return offer;
-  }
-
-  private toOfferResponseData(
-    offer: DocumentType<OfferEntity>
-  ) {
-    return {
-      ...offer.toObject({ virtuals: true }),
-      id: offer._id.toString(),
-      isFavorite: false,
-    };
-  }
-
-  private getCurrentUserId(res: Response): string {
-    const userId: unknown = res.locals.userId;
-
-    if (typeof userId !== 'string' || userId.length === 0) {
-      throw new HttpError(
-        StatusCodes.UNAUTHORIZED,
-        'Authentication required',
-        'OfferController'
-      );
-    }
-
-    return userId;
   }
 
   private checkOfferOwner(
@@ -220,5 +213,27 @@ export class OfferController extends BaseController {
         'OfferController'
       );
     }
+  }
+
+  private async getFavoriteIds(req: Request): Promise<Set<string>> {
+    if (!req.tokenPayload) {
+      return new Set();
+    }
+
+    const ids = await this.userService.findFavoriteIds(req.tokenPayload.id);
+    return new Set(ids ?? []);
+  }
+
+  private toOfferResponseData(
+    offer: DocumentType<OfferEntity>,
+    favoriteIds: Set<string> = new Set()
+  ) {
+    const id = offer._id.toString();
+
+    return {
+      ...offer.toObject({ virtuals: true }),
+      id,
+      isFavorite: favoriteIds.has(id),
+    };
   }
 }
