@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsMongoId, IsNotEmpty, IsString, IsUrl, Length, Max, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, IsUrl, Length, Max, Min, ValidateNested } from 'class-validator';
 import { City, HousingType, Goods, HousingTypeEnum, GoodsEnum, CityEnum } from '../../../types/index.js';
 import { OfferValidationMessage } from './offer.messages.js';
 import { Type } from 'class-transformer';
@@ -15,6 +15,7 @@ export class CreateOfferDto {
   @Length(20, 1024, { message: OfferValidationMessage.description.length, })
   public description!: string;
 
+  @IsOptional()
   @IsDateString()
   public date?: string;
 

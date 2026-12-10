@@ -14,6 +14,18 @@ Content-Type: application/json
 
 ###
 
+## Создать нового пользователя без аватара
+POST http://localhost:4000/users/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "kli@roman.ru",
+  "name": "Roman",
+  "type": "regular",
+  "password": "StartARoman"
+}
+###
+
 ## Авторизовать пользователя
 
 POST http://localhost:4000/users/login HTTP/1.1
@@ -32,3 +44,17 @@ GET http://localhost:4000/users/check HTTP/1.1
 Content-Type: application/json
 
 ###
+
+## Отправить аватар для пользователя
+
+POST http://localhost:4000/users/6b01cb834074ec45f2f32f67/avatar HTTP/1.1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="avatar"; filename="avatar-torans.jpg"
+Content-Type: image/jpeg
+
+< C:\Users\User\Desktop\boy.jpg
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+##

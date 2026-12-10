@@ -2,6 +2,7 @@ import { defaultClasses, getModelForClass, prop, modelOptions } from '@typegoose
 import { User, UserType } from '../../types/index.js';
 import { createSHA256 } from '../../helpers/index.js';
 import { Types } from 'mongoose';
+import { DEFAULT_AVATAR_URL } from '../../constants/avatar.js';
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export interface UserEntity extends defaultClasses.Base { }
@@ -16,7 +17,7 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
   @prop({ unique: true, required: true })
   public email!: string;
 
-  @prop()
+  @prop({default: DEFAULT_AVATAR_URL})
   public avatarUrl?: string;
 
   @prop({ required: true })
