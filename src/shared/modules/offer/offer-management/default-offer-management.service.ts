@@ -54,14 +54,6 @@ export class DefaultOfferManagementService implements OfferManagementService {
     userId: string,
     dto: ChangeFavoriteDto
   ): Promise<void> {
-    const offerExists = await this.offerService.exists(
-      dto.offerId
-    );
-
-    if (!offerExists) {
-      throw new Error(`Offer not found: ${dto.offerId}`);
-    }
-
     const user = await this.userService.addFavorite(userId, dto);
 
     if (!user) {
@@ -73,14 +65,6 @@ export class DefaultOfferManagementService implements OfferManagementService {
     userId: string,
     dto: ChangeFavoriteDto
   ): Promise<void> {
-    const offerExists = await this.offerService.exists(
-      dto.offerId
-    );
-
-    if (!offerExists) {
-      throw new Error(`Offer not found: ${dto.offerId}`);
-    }
-
     const user = await this.userService.removeFavorite(
       userId,
       dto

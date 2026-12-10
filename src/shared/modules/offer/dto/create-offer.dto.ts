@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, IsUrl, Length, Max, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, Length, Max, Min, ValidateNested } from 'class-validator';
 import { City, HousingType, Goods, HousingTypeEnum, GoodsEnum, CityEnum } from '../../../types/index.js';
 import { OfferValidationMessage } from './offer.messages.js';
 import { Type } from 'class-transformer';
@@ -58,8 +58,7 @@ export class CreateOfferDto {
   @IsEnum(GoodsEnum, { each: true, message: OfferValidationMessage.goods.invalidFormat, })
   public goods!: Goods[];
 
-  @IsMongoId({ message: OfferValidationMessage.author.invalidId, })
-  public author!: string;
+  public author?: string;
 
   @ValidateNested({ message: OfferValidationMessage.location.invalid, })
   @Type(() => LocationDto)

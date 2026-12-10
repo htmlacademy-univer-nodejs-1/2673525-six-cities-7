@@ -11,4 +11,6 @@ export class CreateCommentDto {
   @Min(1, { message: CreateCommentMessages.rating.range })
   @Max(5, { message: CreateCommentMessages.rating.range })
   public rating!: number;
+
+  public author?: string;
 }
