@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import express, { Express } from 'express';
+import cors from 'cors';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Component } from '../shared/types/index.js';
@@ -44,7 +45,7 @@ export class RestApplication {
 
   private async _initMiddleware() {
     const authenticateMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
-
+    this.server.use(cors());
     this.server.use(express.json());
     this.server.use(
       '/upload',
@@ -87,10 +88,10 @@ export class RestApplication {
 
     this.logger.info('Init exception filters');
     await this._initExceptionFilters();
-    this.logger.info('Exception filters initialization compleated');
+    this.logger.info('Exception filters initialization completed');
 
     this.logger.info('Try to init server...');
     await this._initServer();
-    this.logger.info(`✔ Server started on http://localhost:${this.config.get('PORT')}`);
+    this.logger.info(`✔ Server started on http://${this.config.get('HOST')}:${this.config.get('PORT')}`);
   }
 }

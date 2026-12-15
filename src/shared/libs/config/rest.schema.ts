@@ -14,6 +14,7 @@ export type RestSchema = {
   UPLOAD_DIRECTORY: string;
   STATIC_DIRECTORY: string;
   JWT_SECRET: string;
+  HOST: string;
 }
 
 export const configRestSchema = convict<RestSchema>({
@@ -76,5 +77,11 @@ export const configRestSchema = convict<RestSchema>({
     format: String,
     env: 'JWT_SECRET',
     default: null
+  },
+  HOST: {
+    doc: 'Server host',
+    format: String,
+    env: 'HOST',
+    default: 'localhost',
   },
 });

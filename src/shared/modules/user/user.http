@@ -6,24 +6,11 @@ Content-Type: application/json
 
 {
   "email": "torans@overlook.net",
-  "avatarUrl": "https://example.com/torans-avatar.jpg",
   "name": "Jack",
   "type": "pro",
   "password": "shining"
 }
 
-###
-
-## Создать нового пользователя без аватара
-POST http://localhost:4000/users/register HTTP/1.1
-Content-Type: application/json
-
-{
-  "email": "kli@roman.ru",
-  "name": "Roman",
-  "type": "regular",
-  "password": "StartARoman"
-}
 ###
 
 ## Авторизовать пользователя
@@ -58,5 +45,20 @@ Content-Type: image/jpeg
 
 < C:\Users\User\Desktop\boy.jpg
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
+
+## Создать нового пользователя от неанонимного пользователя
+
+POST http://localhost:4000/users/register HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InRvcmFuc0BvdmVybG9vay5uZXQiLCJuYW1lIjoiSmFjayIsInR5cGUiOiJwcm8iLCJpZCI6IjZiMDFjYjgzNDA3NGVjNDVmMmYzMmY2NyIsImlhdCI6MTc5NzM1MzM5MSwiZXhwIjoxNzk3NTI2MTkxfQ.50bBNj-YhKMxb2mWKagCp7E7R3dGdgJtTXdWG7-4vT8
+
+{
+  "email": "torans@overlook.net",
+  "name": "Jack",
+  "type": "pro",
+  "password": "shining"
+}
 
 ###

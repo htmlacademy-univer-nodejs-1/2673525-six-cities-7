@@ -16,7 +16,7 @@ export class DefaultUserService implements UserService {
   ) { }
 
   public async create(dto: CreateUserDto, salt: string): Promise<DocumentType<UserEntity>> {
-    const user = new UserEntity(dto);
+    const user = new UserEntity({ ...dto, avatarUrl: undefined });
     user.setPassword(dto.password, salt);
 
     const result = await this.userModel.create(user);

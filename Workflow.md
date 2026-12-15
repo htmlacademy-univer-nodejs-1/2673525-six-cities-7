@@ -197,7 +197,7 @@ npm run mock:server
 
 - `src/shared/modules/comment/comment.container.ts` — зависимости модуля `Comment` (`CommentService`, `CommentModel`).
 
-- `src/shared/modules/favorite/favorite.container.ts` — зависимости модуля `Favorite`. Собственных сервиса и модели у модуля нет: список избранных предложений хранится в поле `favoriteOffers` сущности `User`, а логику (`addFavorite`, `removeFavorite`, `findFavoriteIds`) предоставляет `UserService`. Сейчас обработчики контроллера возвращают `501 Not Implemented`, пока не реализована авторизация.
+- `src/shared/modules/favorite/favorite.container.ts` — зависимости модуля `Favorite`. Собственных сервиса и модели у модуля нет: список избранных предложений хранится в поле `favoriteOffers` сущности `User`, а логику (`addFavorite`, `removeFavorite`, `findFavoriteIds`) предоставляет `UserService`.
 
 Идентификаторы — в `src/shared/types/component.enum.ts`. Классы, которые внедряются, помечены декоратором `@injectable()`, зависимости — `@inject(Component.X)`. Получение приложения — через `container.get<RestApplication>(Component.RestApplication)`, а не через `new`.
 
@@ -226,8 +226,8 @@ npm run mock:server
 - `DB_NAME=six-cities` — имя базы данных. Если не задано, используется `six-cities`.
 - `UPLOAD_DIRECTORY=upload` — директория для хранения файлов, которые загружают пользователи (например, аватары). Файлы раздаются по адресу `/upload`. Директория добавлена в `.gitignore`, содержимое не попадает в репозиторий.
 - `STATIC_DIRECTORY=public` — директория со статическими файлами проекта, например аватаром по умолчанию (`public/avatar.svg`). Файлы раздаются по адресу `/public` и хранятся в репозитории.
-- `JWT_SECRET` — секретный ключ для подписи и проверки JWT-токенов. Обязательная переменная.
-Если обязательная переменная не задана, сервис при старте сообщает об ошибке и завершает работу.
+- `JWT_SECRET=your-jwt-secret` — секретный ключ для подписи и проверки JWT-токенов. Обязательная переменная. Если обязательная переменная не задана, сервис при старте сообщает об ошибке и завершает работу.
+- `HOST=localhost` — хост, на котором запускается сервер.
 
 ## Запуск проекта
 
