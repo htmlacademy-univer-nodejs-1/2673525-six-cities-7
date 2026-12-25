@@ -47,6 +47,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/offerPreview"
+        "400":
+          description: Недопустимое значение limit.
 
     post:
       tags:
@@ -351,6 +353,50 @@ paths:
                 $ref: "#/components/schemas/user"
         "401":
           description: Клиент не авторизован.
+          
+  /users/{userId}/avatar:
+    post:
+      tags:
+        - users
+      summary: Загрузка аватара пользователя
+      description: Загружает аватар в формате .jpg или .png. Доступно только самому пользователю.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: Идентификатор пользователя.
+          schema:
+            type: string
+            example: 6adf07b2a0f0327a24259666
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - avatar
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Аватар загружен.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user"
+        "400":
+          description: Недопустимый файл или идентификатор.
+        "401":
+          description: Клиент не авторизован.
+        "403":
+          description: Попытка загрузить аватар другому пользователю.
+        "404":
+          description: Пользователь не найден.
 
 components:
   securitySchemes:
@@ -718,8 +764,6 @@ components:
         email:
           type: string
           format: email
-        avatarUrl:
-          type: string
         password:
           type: string
           minLength: 6

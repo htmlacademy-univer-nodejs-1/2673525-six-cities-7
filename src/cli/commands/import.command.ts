@@ -30,15 +30,18 @@ export class ImportCommand implements Command {
     return '--import';
   }
 
-  private async onImportedLine(line: string, resolve: () => void) {
-    const offer = createOffer(line);
-    await this.saveOffer(offer);
-    resolve();
+  private async onImportedLine(line: string, resolve: () => void, reject: (error: unknown) => void) {
+    try {
+      const offer = createOffer(line);
+      await this.saveOffer(offer);
+      resolve();
+    } catch (error) {
+      reject(error);
+    }
   }
 
   private onCompleteImport(count: number): void {
     console.info(chalk.green(`${count} rows imported.`));
-    this.databaseClient.disconnect();
   }
 
   private async saveOffer(offer: Offer) {
@@ -103,6 +106,9 @@ export class ImportCommand implements Command {
     } catch (error: unknown) {
       console.error(chalk.red(`Can't import data from file: ${filename}`));
       console.error(chalk.gray(getErrorMessage(error)));
+      process.exitCode = 1;
+    } finally {
+      await this.databaseClient.disconnect();
     }
   }
 }

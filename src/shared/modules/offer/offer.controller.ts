@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
 import { BaseController, DocumentExistsMiddleware, HttpMethod, PrivateRouteMiddleware, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { City, Component } from '../../types/index.js';
+import { City, CityEnum, Component } from '../../types/index.js';
 import { OfferService } from './offer-service.interface.js';
 import { OfferRdo } from './rdo/offer.rdo.js';
 import { fillDTO } from '../../helpers/index.js';
@@ -72,9 +72,7 @@ export class OfferController extends BaseController {
   }
 
   public async index(req: Request, res: Response): Promise<void> {
-    const limit = typeof req.query.limit === 'string'
-      ? Number(req.query.limit)
-      : undefined;
+    const limit = this.parseLimit(req.query.limit);
 
     const offers = await this.offerService.find(limit);
     const favoriteIds = await this.getFavoriteIds(req);
@@ -119,7 +117,7 @@ export class OfferController extends BaseController {
   }
 
   public async premium(req: Request, res: Response): Promise<void> {
-    const city = req.params.city as City;
+    const city = this.parseCity(req.params.city);
     const offers = await this.offerService.findPremiumByCity(city);
     const favoriteIds = await this.getFavoriteIds(req);
 
@@ -235,5 +233,35 @@ export class OfferController extends BaseController {
       id,
       isFavorite: favoriteIds.has(id),
     };
+  }
+
+  private parseLimit(raw: unknown): number | undefined {
+    if (raw === undefined) {
+      return undefined;
+    }
+
+    const value = typeof raw === 'string' && /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
+
+    if (!Number.isSafeInteger(value)) {
+      throw new HttpError(
+        StatusCodes.BAD_REQUEST,
+        'Query parameter "limit" must be a positive integer',
+        'OfferController'
+      );
+    }
+
+    return value;
+  }
+
+  private parseCity(raw: unknown): City {
+    if (typeof raw !== 'string' || !(Object.values(CityEnum) as string[]).includes(raw)) {
+      throw new HttpError(
+        StatusCodes.BAD_REQUEST,
+        `Unknown city "${raw}". Allowed: ${Object.values(CityEnum).join(', ')}`,
+        'OfferController'
+      );
+    }
+
+    return raw as City;
   }
 }

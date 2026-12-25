@@ -27,16 +27,16 @@ export class TSVFileReader extends EventEmitter implements FileReader {
         remainingData = remainingData.slice(nextLinePosition + 1);
         importedRowCount++;
 
-        await new Promise((resolve) => {
-          this.emit('line', completeRow, resolve);
+        await new Promise<void>((resolve, reject) => {
+          this.emit('line', completeRow, resolve, reject);
         });
       }
     }
 
     if (remainingData.trim().length > 0) {
       importedRowCount++;
-      await new Promise((resolve) => {
-        this.emit('line', remainingData, resolve);
+      await new Promise<void>((resolve, reject) => {
+        this.emit('line', remainingData, resolve, reject);
       });
     }
 
